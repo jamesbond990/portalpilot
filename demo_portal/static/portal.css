@@ -1,0 +1,61 @@
+/* Demo partner portal: a plain, slightly dated vendor back office. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", Tahoma, Arial, sans-serif; color: #1f2933; background: #e9edf1; }
+a { color: #1f5fa8; }
+h1 { font-size: 18px; margin: 0 0 14px; }
+input, select, button { font: inherit; }
+input[type=text], input[type=password], input[type=number] {
+  width: 100%; padding: 7px 9px; border: 1px solid #b8c2cc; border-radius: 3px; background: #fff;
+}
+label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 13px; }
+.btn { display: inline-block; padding: 7px 14px; border: 1px solid #1f5fa8; border-radius: 3px; background: #2b6cb0;
+       color: #fff; cursor: pointer; text-decoration: none; }
+.btn:hover { background: #1f5fa8; }
+.btn.secondary { background: #fff; color: #1f5fa8; }
+.btn.danger { background: #b03a2e; border-color: #8f2f25; }
+.btn.small { padding: 3px 9px; font-size: 12px; }
+
+/* Sign-in */
+.login-wrap { max-width: 380px; margin: 8vh auto; background: #fff; border: 1px solid #c9d2db; border-radius: 4px; padding: 26px 28px; }
+.login-wrap .brand { font-weight: 700; color: #1f5fa8; letter-spacing: .3px; margin-bottom: 4px; }
+.login-wrap .sub { color: #66788a; font-size: 12px; margin-bottom: 14px; }
+.challenge-row { display: flex; gap: 10px; align-items: center; }
+#challenge-img { border: 1px solid #c9d2db; border-radius: 4px; cursor: pointer; }
+.hint { color: #66788a; font-size: 12px; }
+.remember { display: flex; gap: 6px; align-items: center; margin: 12px 0; font-weight: normal; }
+.alert-error { background: #fdecea; border: 1px solid #e3a59f; color: #8f2f25; padding: 8px 10px; border-radius: 3px; margin-bottom: 10px; }
+.alert-info { background: #eef5fc; border: 1px solid #a9c6e6; color: #1f4f80; padding: 8px 10px; border-radius: 3px; margin-bottom: 10px; }
+
+/* Console */
+.topbar { display: flex; align-items: center; gap: 18px; background: #1f3b57; color: #fff; padding: 10px 18px; }
+.topbar .brand { font-weight: 700; }
+.topbar .spacer { flex: 1; }
+.topbar a { color: #cfe0f3; }
+.pool { background: #2c5379; padding: 3px 10px; border-radius: 12px; }
+.layout { display: flex; height: calc(100vh - 44px); }
+.sidebar { width: 170px; background: #f6f8fa; border-right: 1px solid #c9d2db; padding: 12px 0; }
+.sidebar a { display: block; padding: 7px 18px; text-decoration: none; color: #1f2933; }
+.sidebar a:hover { background: #e2e8ee; }
+#main-frame { flex: 1; border: 0; background: #fff; }
+
+/* Pages inside the iframe */
+.page { padding: 18px 22px; background: #fff; min-height: 100vh; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar input { max-width: 260px; }
+.toolbar .spacer { flex: 1; }
+table.grid { border-collapse: collapse; width: 100%; }
+table.grid th, table.grid td { border: 1px solid #d5dce3; padding: 6px 9px; text-align: left; }
+table.grid th { background: #f1f4f7; font-weight: 600; font-size: 13px; }
+table.grid td.balance { text-align: right; font-variant-numeric: tabular-nums; }
+table.grid tr:nth-child(even) td { background: #fafbfc; }
+.form { max-width: 380px; }
+.form .actions { margin-top: 16px; display: flex; gap: 8px; }
+.facts { color: #4a5b6b; margin-bottom: 8px; }
+
+/* Dialogs */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(20, 30, 40, .45); display: flex; align-items: center; justify-content: center; }
+.modal-backdrop[hidden] { display: none; }
+.modal { background: #fff; border-radius: 4px; border-top: 4px solid #2b6cb0; padding: 18px 20px; width: 380px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.modal.error { border-top-color: #b03a2e; }
+.modal .modal-title { font-weight: 700; margin-bottom: 6px; }
+.modal .modal-buttons { margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; }

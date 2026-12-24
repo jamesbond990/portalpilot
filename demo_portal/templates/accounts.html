@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <h1>Accounts</h1>
+  <form class="toolbar" method="get" action="/accounts" id="search-form">
+    <input type="text" name="q" id="search" value="{{ q }}" placeholder="Username, name or ID">
+    <button class="btn" type="submit" id="search-button">Search</button>
+    {% if q %}<a href="/accounts">Clear</a>{% endif %}
+    <span class="spacer"></span>
+    <a class="btn secondary" href="/accounts/new" id="new-account">New account</a>
+  </form>
+  <table class="grid" id="accounts-table">
+    <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Balance</th><th>Status</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+    {% for a in rows %}
+      <tr class="account-row" data-id="{{ a.id }}">
+        <td>{{ a.id }}</td>
+        <td class="username">{{ a.username }}</td>
+        <td>{{ a.name }}</td>
+        <td class="balance">{{ a.balance|amount }}</td>
+        <td>{{ a.status }}</td>
+        <td>{{ a.created.strftime('%Y-%m-%d') }}</td>
+        <td>
+          <a class="btn small" href="/accounts/{{ a.id }}/adjust">Adjust credit</a>
+          <a class="btn small secondary" href="/accounts/{{ a.id }}/password">Reset password</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" id="no-results">No accounts match “{{ q }}”.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if notice %}
+<div class="modal-backdrop" id="notice-backdrop">
+  <div class="modal {{ 'error' if kind == 'error' else '' }}" id="notice-modal" role="dialog" aria-modal="true">
+    <div class="modal-title">{{ 'Could not complete' if kind == 'error' else 'Done' }}</div>
+    <div class="modal-message">{{ notice }}</div>
+    <div class="modal-buttons"><button class="btn" id="notice-ok" type="button">OK</button></div>
+  </div>
+</div>
+<script>
+  document.getElementById("notice-ok").addEventListener("click", () => {
+    document.getElementById("notice-backdrop").hidden = true;
+    const url = new URL(location.href); url.searchParams.delete("notice"); url.searchParams.delete("kind");
+    history.replaceState(null, "", url);
+  });
+</script>
+{% endif %}
+{% endblock %}

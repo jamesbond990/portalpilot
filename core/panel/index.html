@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortalPilot</title>
+<link rel="stylesheet" href="/static/panel.css">
+</head>
+<body data-ws-port="__WS_PORT__">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-overview" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></symbol>
+    <symbol id="i-jobs" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h9"/><circle cx="16" cy="15" r="1.2"/></symbol>
+    <symbol id="i-portals" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M2.5 7.5h15"/><circle cx="5" cy="5.5" r=".6"/><circle cx="7" cy="5.5" r=".6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 20 20"><path d="M4 5h7M15 5h1M4 10h2M10 10h6M4 15h9M17 15h-1"/><circle cx="13" cy="5" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="15" cy="15" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+    <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17M14.5 10v2.5M17 10v2"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 4v3.5h-3.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 5l5 5-5 5"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 20 20"><path d="M5 3l10 6.5-4.5 1.2L8.3 15z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7.5 5v10M12.5 5v10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="M7 5l8 5-8 5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3"/></symbol>
+    <symbol id="i-login" viewBox="0 0 20 20"><path d="M11 4h4v12h-4M8 7l3 3-3 3M3 10h8"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7"/><path d="M8.5 7.5l12 6.5-5 1.4-2.4 5z"/></svg>
+      <span>PortalPilot</span>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview" data-view="overview"><svg class="ic"><use href="#i-overview"/></svg><span class="lbl">Overview</span></a>
+      <a href="#jobs" data-view="jobs"><svg class="ic"><use href="#i-jobs"/></svg><span class="lbl">Jobs</span><span class="count" id="navJobs"></span></a>
+      <a href="#portals" data-view="portals"><svg class="ic"><use href="#i-portals"/></svg><span class="lbl">Portals</span><span class="count" id="navPortals"></span></a>
+      <a href="#settings" data-view="settings"><svg class="ic"><use href="#i-settings"/></svg><span class="lbl">Settings</span></a>
+    </nav>
+    <div class="worker" id="worker">
+      <span class="pulse"></span>
+      <div><b id="workerTitle">Connecting…</b><small id="workerSub"></small></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- A waiting verification code: shown on every view, because someone is needed. -->
+    <section class="slip" id="slip" hidden aria-live="assertive">
+      <div class="slip-body">
+        <div class="slip-text">
+          <h2 id="slipTitle"></h2>
+          <p id="slipNote"></p>
+        </div>
+        <img id="slipImg" alt="Verification code from the portal">
+        <form class="slip-form" id="slipForm" autocomplete="off">
+          <input id="slipInput" aria-label="Verification code" placeholder="Type the code" spellcheck="false">
+          <button class="btn primary" type="submit">Send code</button>
+          <button class="btn ghost" type="button" id="slipRefresh"><svg class="ic"><use href="#i-reload"/></svg>New picture</button>
+        </form>
+      </div>
+      <div class="slip-timer"><span id="slipBar"></span></div>
+    </section>
+
+    <div class="alert" id="loggedOut" hidden></div>
+
+    <!-- Overview -->
+    <section class="view" data-view="overview">
+      <header class="view-head">
+        <div>
+          <h1>Overview</h1>
+          <p class="sub" id="overviewSub">Everything the worker is doing right now.</p>
+        </div>
+        <button class="btn primary" data-open="job"><svg class="ic"><use href="#i-plus"/></svg>Queue job<kbd>N</kbd></button>
+      </header>
+      <div class="split">
+        <div class="panel live">
+          <div class="panel-head">
+            <div class="seg" id="liveSites" role="tablist" aria-label="Portal shown in the live view"></div>
+            <div class="row gap8">
+              <button class="btn sm ghost" id="liveFill"><svg class="ic"><use href="#i-key"/></svg>Fill in login</button>
+              <button class="btn sm ghost icon" id="liveReload" title="Reload the portal page" aria-label="Reload the portal page"><svg class="ic"><use href="#i-reload"/></svg></button>
+            </div>
+          </div>
+          <div class="browser">
+            <div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="liveUrl">connecting…</span><span class="conn" id="liveConn"></span></div>
+            <div class="screen" id="screen">
+              <img id="frame" alt="Live view of the portal tab">
+              <div class="screen-empty" id="screenEmpty"><span class="shimmer"></span><p>Connecting to the portal's tab…</p></div>
+            </div>
+          </div>
+          <form class="type-row" id="typeForm" autocomplete="off">
+            <svg class="ic muted"><use href="#i-pointer"/></svg>
+            <input id="typeInput" placeholder="Click the screen to use the portal. Type here and press Enter to send text.">
+          </form>
+        </div>
+        <div class="panel board-panel">
+          <div class="board-head">
+            <span class="board-title">Departures</span>
+            <span class="board-meta" id="boardClock"></span>
+          </div>
+          <div class="board" id="boardMini" role="table" aria-label="Most recent jobs"></div>
+          <a class="board-foot" href="#jobs">All jobs<svg class="ic"><use href="#i-chevron"/></svg></a>
+        </div>
+      </div>
+      <div class="panel portal-strip" id="portalStrip"></div>
+    </section>
+
+    <!-- Jobs -->
+    <section class="view" data-view="jobs" hidden>
+      <header class="view-head">
+        <div>
+          <h1>Jobs</h1>
+          <p class="sub">Your systems add jobs to <code>automation_jobs</code>. Click a job to see its evidence.</p>
+        </div>
+        <button class="btn primary" data-open="job"><svg class="ic"><use href="#i-plus"/></svg>Queue job<kbd>N</kbd></button>
+      </header>
+      <div class="toolbar">
+        <div class="seg" id="jobFilter" role="tablist" aria-label="Filter jobs">
+          <button data-filter="all" class="on">All <span></span></button>
+          <button data-filter="active">Active <span></span></button>
+          <button data-filter="done">Done <span></span></button>
+          <button data-filter="needs_review">Needs review <span></span></button>
+        </div>
+        <input class="search" id="jobSearch" type="search" placeholder="Search username, action or message">
+      </div>
+      <div class="panel board-panel tall">
+        <div class="board-head">
+          <span class="board-title">Departures</span>
+          <span class="board-meta">Newest first, refreshed every 3 seconds</span>
+        </div>
+        <div class="board" id="boardFull" role="table" aria-label="Jobs"></div>
+      </div>
+    </section>
+
+    <!-- Portals -->
+    <section class="view" data-view="portals" hidden>
+      <header class="view-head">
+        <div>
+          <h1>Portals</h1>
+          <p class="sub">Each portal gets its own browser tab. Add as many as you need.</p>
+        </div>
+        <button class="btn primary" data-open="portal"><svg class="ic"><use href="#i-plus"/></svg>Add portal</button>
+      </header>
+      <div class="portal-list" id="portalList"></div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" data-view="settings" hidden>
+      <header class="view-head">
+        <div><h1>Settings</h1><p class="sub">How this copy of the worker signs in and where it keeps its data.</p></div>
+      </header>
+      <div class="panel settings">
+        <div class="setting">
+          <div>
+            <h2>Manual login mode</h2>
+            <p>The worker fills in the username and password but never submits a login itself. You finish signing in through the live view, within a minute. Applies to every portal.</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="manualMode"><span></span><em class="sr">Manual login mode</em></label>
+        </div>
+        <form class="setting col" id="instanceForm">
+          <div>
+            <h2>Database and ports</h2>
+            <p id="instanceRunning"></p>
+          </div>
+          <label class="field"><span>Database URL</span><input type="password" id="isDb" placeholder="sqlite:///portalpilot.db or postgresql://user:password@host/db" autocomplete="off"></label>
+          <div class="row gap12">
+            <label class="field"><span>Live view port</span><input id="isWs" type="number" min="1024" max="65535"></label>
+            <label class="field"><span>Control panel port</span><input id="isCp" type="number" min="1024" max="65535"></label>
+          </div>
+          <div class="row gap12"><button class="btn" type="submit">Save and restart</button><span class="form-note" id="instanceNote"></span></div>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Slide-over drawer: queue a job / add or edit a portal -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-labelledby="drawerTitle">
+  <header><h2 id="drawerTitle"></h2><button class="btn ghost icon" id="drawerClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
+
+  <form class="drawer-body" id="jobForm" hidden autocomplete="off">
+    <label class="field"><span>Portal</span><select id="jobSite"></select></label>
+    <div class="field"><span>Action</span>
+      <div class="seg wide" id="jobAction">
+        <button type="button" data-action="credit" class="on">Credit</button>
+        <button type="button" data-action="debit">Debit</button>
+        <button type="button" data-action="create">Create</button>
+        <button type="button" data-action="reset">Reset</button>
+        <button type="button" data-action="balance">Balance</button>
+      </div>
+    </div>
+    <p class="hint" id="jobHint"></p>
+    <label class="field" data-for="username"><span>Account username</span><input id="jobUser" placeholder="alice_m"></label>
+    <label class="field" data-for="amount"><span>Amount</span><input id="jobAmount" inputmode="decimal" placeholder="25.00"></label>
+    <label class="field" data-for="password"><span>New password</span><input id="jobPassword" type="password"></label>
+    <p class="form-error" id="jobError"></p>
+    <footer><button class="btn primary" type="submit">Queue job</button><button class="btn ghost" type="button" data-close>Cancel</button></footer>
+  </form>
+
+  <form class="drawer-body" id="portalForm" hidden autocomplete="off">
+    <label class="field"><span>Name</span><input id="pfName" placeholder="Acme Partner Portal"></label>
+    <label class="field"><span>Key</span><input id="pfKey" placeholder="acme_partner_portal"><small>Also the name of its automation module: <code id="pfModule">sites/…py</code></small></label>
+    <label class="field"><span>Address</span><input id="pfUrl" placeholder="https://partners.example.com"></label>
+    <div class="row gap12">
+      <label class="field"><span>Operator username</span><input id="pfUser"></label>
+      <label class="field"><span>Password</span><input id="pfPass" type="password" placeholder=""></label>
+    </div>
+    <label class="check" id="pfActiveRow"><input type="checkbox" id="pfActive" checked> Active</label>
+    <div class="explain" id="pfExplain">
+      <b>How a new portal starts working</b>
+      <p>Adding it here saves its address and login. To run jobs, it also needs an automation module in <code>sites/</code>: the steps for signing in, finding an account and making each change. You write that once per portal, usually starting from a Playwright recording of you doing each task. After that, every job on it runs automatically.</p>
+    </div>
+    <p class="form-error" id="portalError"></p>
+    <footer>
+      <button class="btn primary" type="submit" id="pfSubmit">Add portal</button>
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button class="btn danger ghost push" type="button" id="pfRemove" hidden><svg class="ic"><use href="#i-trash"/></svg>Remove</button>
+    </footer>
+  </form>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <h1>Adjust credit · {{ account.username }}</h1>
+  <div class="facts">Account #{{ account.id }} · current balance <b id="current-balance">{{ account.balance|amount }}</b> · credit pool {{ pool|amount }}</div>
+  <form class="form" method="post" id="adjust-form" autocomplete="off">
+    <input type="hidden" name="direction" id="direction">
+    <label for="amount">Amount</label>
+    <input type="text" id="amount" name="amount" inputmode="decimal" placeholder="0.00">
+    <div class="actions">
+      <button class="btn" type="button" id="add-credit" data-direction="add">Add credit</button>
+      <button class="btn danger" type="button" id="deduct-credit" data-direction="deduct">Deduct credit</button>
+      <a class="btn secondary" href="/accounts">Cancel</a>
+    </div>
+  </form>
+</div>
+<div class="modal-backdrop" id="confirm-backdrop" hidden>
+  <div class="modal" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-title">Please confirm</div>
+    <div class="modal-message" id="confirm-message"></div>
+    <div class="modal-buttons">
+      <button class="btn secondary" type="button" id="confirm-no">Cancel</button>
+      <button class="btn" type="button" id="confirm-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+<script>
+  const form = document.getElementById("adjust-form");
+  for (const button of document.querySelectorAll("[data-direction]")) {
+    button.addEventListener("click", () => {
+      const amount = Number(document.getElementById("amount").value);
+      const verb = button.dataset.direction === "add" ? "Add" : "Deduct";
+      const prep = button.dataset.direction === "add" ? "to" : "from";
+      document.getElementById("direction").value = button.dataset.direction;
+      document.getElementById("confirm-message").textContent =
+        `${verb} ${isFinite(amount) ? amount.toFixed(2) : "?"} credit ${prep} {{ account.username }}?`;
+      document.getElementById("confirm-backdrop").hidden = false;
+    });
+  }
+  document.getElementById("confirm-no").onclick = () => { document.getElementById("confirm-backdrop").hidden = true; };
+  document.getElementById("confirm-yes").onclick = () => form.submit();
+</script>
+{% endblock %}

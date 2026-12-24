@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <h1>Activity log</h1>
+  <table class="grid">
+    <thead><tr><th>Time</th><th>Action</th><th>Account</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr><td>{{ e.at.strftime('%H:%M:%S') }}</td><td>{{ e.action }}</td><td>{{ e.account }}</td><td>{{ e.detail }}</td></tr>
+    {% else %}
+      <tr><td colspan="4">Nothing yet. Changes made by operators (or by PortalPilot) show up here.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

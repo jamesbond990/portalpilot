@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <h1>New account</h1>
+  <form class="form" method="post" action="/accounts/new" id="new-account-form" autocomplete="off">
+    <label for="new-username">Username</label>
+    <input type="text" id="new-username" name="username" placeholder="4–20 letters, digits or _">
+    <label for="new-name">Display name</label>
+    <input type="text" id="new-name" name="name">
+    <label for="new-password">Password</label>
+    <input type="password" id="new-password" name="password">
+    <div class="actions">
+      <button class="btn" type="submit" id="create-button">Create account</button>
+      <a class="btn secondary" href="/accounts">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

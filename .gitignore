@@ -1,0 +1,22 @@
+# Local settings and secrets
+.env
+
+# Local database (job queue, portal logins)
+*.db
+*.db-journal
+
+# Saved browser sessions: cookies for every logged-in portal
+sessions/
+
+# Logs can contain account names and job details
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Design-tool working files (kept locally, not published)
+.impeccable/
+PRODUCT.md

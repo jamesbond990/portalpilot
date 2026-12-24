@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Partner Portal{% endblock %}
+{% block body %}
+<div class="login-wrap">
+  <div class="brand">Demo Partner Portal</div>
+  <div class="sub">Reseller back office · authorised operators only</div>
+  {% if expired %}<div class="alert-info">Your session expired after {{ session_minutes|round|int }} minutes without activity. Please sign in again.</div>{% endif %}
+  {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+  <form id="login-form" method="post" action="/login" autocomplete="off">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password">
+    {% if needs_challenge %}
+    <label for="challenge">Verification code</label>
+    <div class="challenge-row">
+      <img id="challenge-img" src="/challenge.svg?{{ range(1, 999999)|random }}" width="180" height="56"
+           alt="Verification code" title="Click for a new code"
+           onclick="this.src='/challenge.svg?' + Date.now()">
+      <input type="text" id="challenge" name="challenge" maxlength="8" placeholder="Type the code">
+    </div>
+    <div class="hint">Can't read it? Click the picture for a new one.</div>
+    {% endif %}
+    <label class="remember"><input type="checkbox" id="remember" name="remember" value="1"> Trust this browser for 30 days</label>
+    <button class="btn" type="submit" id="sign-in">Sign in</button>
+  </form>
+</div>
+{% endblock %}
